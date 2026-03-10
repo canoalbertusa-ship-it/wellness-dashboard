@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Body Recomposition OS v4</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg:#f3f5f7;
+      --card:#ffffff;
+      --text:#18212b;
+      --muted:#64707d;
+      --line:#d8dde3;
+      --accent:#1f3b57;
+      --accent-2:#345b84;
+      --good:#2f8f5b;
+      --warn:#d08a1d;
+      --bad:#bf4b4b;
+      --soft-good:#eaf6ef;
+      --soft-warn:#fff4df;
+      --soft-bad:#fdecec;
+      --shadow:0 6px 18px rgba(16,24,40,.08);
+      --radius:14px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+    body{line-height:1.35}
+
+    .app{
+      max-width:1400px;
+      margin:0 auto;
+      padding:18px;
+    }
+
+    .header{
+      background:linear-gradient(135deg,var(--accent),#122535);
+      color:#fff;
+      padding:20px;
+      border-radius:18px;
+      box-shadow:var(--shadow);
+      margin-bottom:16px;
+    }
+
+    .header-top{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+
+    .header h1{
+      margin:0 0 6px 0;
+      font-size:28px;
+      letter-spacing:.2px;
+    }
+
+    .sub{
+      color:rgba(255,255,255,.85);
+      font-size:14px;
+    }
+
+    .toolbar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top:12px;
+    }
+
+    .btn, button{
+      border:none;
+      border-radius:10px;
+      padding:10px 14px;
+      background:var(--accent);
+      color:#fff;
+      cursor:pointer;
+      font-weight:600;
+      font-size:14px;
+    }
+
+    .btn:hover, button:hover{filter:brightness(1.04)}
+    .btn.secondary{background:#64707d}
+    .btn.ghost{
+      background:#fff;
+      color:var(--accent);
+    }
+    .btn.danger{background:#8d2f2f}
+
+    select,input,textarea{
+      width:100%;
+      border:1px solid var(--line);
+      border-radius:10px;
+      padding:10px 12px;
+      font:inherit;
+      color:var(--text);
+      background:#fff;
+    }
+
+    textarea{min-height:88px;resize:vertical}
+
+    .top-grid{
+      display:grid;
+      grid-template-columns:1.2fr .9fr;
+      gap:16px;
+      margin-bottom:16px;
+    }
+
+    .main-grid{
+      display:grid;
+      grid-template-columns:1.1fr 1fr;
+      gap:16px;
+    }
+
+    .stack{display:grid;gap:16px}
+
+    .card{
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      padding:16px;
+      border:1px solid rgba(20,33,45,.04);
+    }
+
+    .card h2,.card h3{
+      margin:0 0 12px 0;
+      font-size:18px;
+      letter-spacing:.2px;
+    }
+
+    .card h4{
+      margin:12px 0 8px;
+      font-size:14px;
+      color:var(--muted);
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+
+    .muted{color:var(--muted)}
+    .tiny{font-size:12px;color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+
+    .meta-row{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+    }
+
+    .kpi{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      background:#fff;
+    }
+
+    .kpi .label{
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+
+    .kpi .value{
+      font-size:24px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+
+    .kpi .subvalue{
+      margin-top:4px;
+      font-size:12px;
+      color:var(--muted);
+    }
+
+    .tabs{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin:8px 0 0;
+    }
+
+    .tab{
+      padding:10px 12px;
+      border-radius:10px;
+      border:1px solid var(--line);
+      background:#fff;
+      cursor:pointer;
+      font-weight:600;
+      font-size:13px;
+      color:var(--text);
+    }
+
+    .tab.active{
+      background:var(--accent);
+      color:#fff;
+      border-color:var(--accent);
+    }
+
+    .overview-grid{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:16px;
+    }
+
+    .field-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+    }
+
+    .field-grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .field-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .field-grid.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+    .field-grid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+
+    .field label,.inline-label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:5px;
+      font-weight:700;
+      letter-spacing:.02em;
+    }
+
+    .progress-wrap{display:grid;gap:10px}
+    .metric-line{
+      display:grid;
+      grid-template-columns:96px 1fr 72px;
+      align-items:center;
+      gap:10px;
+    }
+
+    .progress{
+      width:100%;
+      height:12px;
+      background:#ebeff3;
+      border-radius:999px;
+      overflow:hidden;
+      position:relative;
+    }
+
+    .progress > span{
+      display:block;
+      height:100%;
+      width:0%;
+      border-radius:999px;
+      transition:width .18s ease;
+    }
+
+    .state-under{background:var(--warn)}
+    .state-on{background:var(--good)}
+    .state-over{background:var(--bad)}
+
+    .goal-bar{
+      position:relative;
+      height:18px;
+      background:#ebeff3;
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:8px;
+    }
+
+    .goal-bar > span{
+      display:block;
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg,var(--accent),var(--accent-2));
+      border-radius:999px;
+    }
+
+    .goal-mark{
+      position:absolute;
+      top:-4px;
+      width:2px;
+      height:26px;
+      background:#7b8794;
+      opacity:.65;
+    }
+
+    .goal-labels{
+      display:flex;
+      justify-content:space-between;
+      font-size:12px;
+      color:var(--muted);
+      margin-top:6px;
+    }
+
+    .panel-note{
+      border:1px solid var(--line);
+      background:#fbfcfd;
+      border-radius:12px;
+      padding:12px;
+      font-size:14px;
+    }
+
+    .pill-row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:8px 10px;
+      border-radius:999px;
+      background:#f5f8fb;
+      border:1px solid var(--line);
+      font-size:13px;
+      font-weight:600;
+      cursor:pointer;
+      user-select:none;
+    }
+
+    .pill input{width:auto;margin:0}
+
+    .food-buttons{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .food-btn{
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:#fff;
+      color:var(--text);
+      font-size:12px;
+      padding:8px 10px;
+      cursor:pointer;
+    }
+
+    .food-btn:hover{background:#f7fafc}
+
+    .meal-card{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      background:#fff;
+    }
+
+    .checklist{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:8px 16px;
+    }
+
+    .check{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:14px;
+      padding:6px 0;
+    }
+
+    .check input{width:auto}
+
+    .exercise{
+      border:1px solid var(--line);
+      border-radius:12px;
+      padding:12px;
+      margin-bottom:10px;
+      background:#fff;
+    }
+
+    .exercise-top{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:flex-start;
+      margin-bottom:8px;
+      flex-wrap:wrap;
+    }
+
+    .exercise-name{
+      font-weight:800;
+      font-size:15px;
+    }
+
+    .exercise-meta{
+      font-size:13px;
+      color:var(--muted);
+    }
+
+    .exercise-grid{
+      display:grid;
+      grid-template-columns:100px 110px 110px 110px 1fr;
+      gap:8px;
+      align-items:end;
+    }
+
+    .exercise-done{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      font-size:13px;
+      font-weight:600;
+    }
+
+    .exercise-done input{width:auto}
+
+    .summary-grid{
+      display:grid;
+      grid-template-columns:repeat(4,minmax(0,1fr));
+      gap:10px;
+    }
+
+    .status-good{background:var(--soft-good);color:var(--good)}
+    .status-warn{background:var(--soft-warn);color:#9b6a11}
+    .status-bad{background:var(--soft-bad);color:var(--bad)}
+
+    .status-chip{
+      display:inline-flex;
+      padding:6px 10px;
+      border-radius:999px;
+      font-weight:700;
+      font-size:12px;
+    }
+
+    .canvas-wrap{
+      border:1px solid var(--line);
+      border-radius:12px;
+      background:#fff;
+      padding:10px;
+    }
+
+    canvas{
+      display:block;
+      width:100%;
+      height:220px;
+    }
+
+    .split{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+
+    .table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:13px;
+    }
+
+    .table th,.table td{
+      border-bottom:1px solid var(--line);
+      padding:8px 6px;
+      text-align:left;
+      vertical-align:top;
+    }
+
+    .table th{
+      color:var(--muted);
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+
+    .right{text-align:right}
+    .center{text-align:center}
+
+    @media (max-width:1120px){
+      .top-grid,.main-grid,.overview-grid,.split{grid-template-columns:1fr}
+      .field-grid,.field-grid.two,.field-grid.three,.field-grid.five,.field-grid.six,
+      .kpis,.summary-grid,.meta-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .exercise-grid{grid-template-columns:1fr 1fr}
+    }
+
+    @media (max-width:720px){
+      .app{padding:12px}
+      .header h1{font-size:22px}
+      .field-grid,.field-grid.two,.field-grid.three,.field-grid.five,.field-grid.six,
+      .kpis,.summary-grid,.meta-row,.checklist{grid-template-columns:1fr}
+      .metric-line{grid-template-columns:82px 1fr 62px}
+      .exercise-grid{grid-template-columns:1fr}
+      .toolbar{width:100%}
+      .toolbar .btn, .toolbar button{flex:1 1 auto}
+    }
+
+    @media print{
+      body{background:#fff}
+      .app{max-width:none;padding:0}
+      .toolbar, .tabs, .no-print{display:none !important}
+      .card, .header{box-shadow:none;border:1px solid #ddd}
+      .header{color:#111;background:#fff}
+      .sub{color:#444}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="header-top">
+        <div>
+          <h1>Body Recomposition OS v4</h1>
+          <div class="sub">56 years old • 5'9" • 170 lbs starting point • goal: 10–12% body fat while preserving muscle</div>
+        </div>
+        <div class="pill-row">
+          <div class="pill" title="Current estimated body fat">
+            <span>Current est.</span>
+            <strong>16–18%</strong>
+          </div>
+          <div class="pill" title="Estimated target">
+            <span>12% target</span>
+            <strong>~160 lbs</strong>
+          </div>
+          <div class="pill" title="Estimated target">
+            <span>10% target</span>
+            <strong>~157 lbs</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbar no-print">
+        <div style="min-width:160px;max-width:220px;">
+          <label class="inline-label" style="color:#d9e3ec;margin-bottom:5px;">Progression Week</label>
+          <select id="weekSelector"></select>
+        </div>
+        <button class="btn ghost" id="printBtn">Print</button>
+        <button class="btn secondary" id="resetWeekBtn">Reset Week</button>
+        <button class="btn danger" id="resetAllBtn">Reset All Data</button>
+      </div>
+    </div>
+
+    <div class="top-grid">
+      <div class="card">
+        <h2>Today at a glance</h2>
+        <div class="overview-grid">
+          <div>
+            <div class="panel-note" id="todayWorkoutPanel"></div>
+            <div style="margin-top:12px;" class="panel-note">
+              <strong>Visual emphasis</strong><br>
+              Wider shoulders + upper chest + upper lats create a stronger V-taper and make the waist look smaller.<br><br>
+              <strong>Core strategy</strong><br>
+              Prioritize planks, hanging knee raises, and controlled core work. Avoid heavy oblique loading so the waist stays tight, not thick.
+            </div>
+          </div>
+
+          <div>
+            <div class="progress-wrap">
+              <div class="metric-line">
+                <div><strong>Calories</strong></div>
+                <div class="progress"><span id="calProgress"></span></div>
+                <div id="calText" class="small right"></div>
+              </div>
+              <div class="metric-line">
+                <div><strong>Protein</strong></div>
+                <div class="progress"><span id="proteinProgress"></span></div>
+                <div id="proteinText" class="small right"></div>
+              </div>
+              <div class="metric-line">
+                <div><strong>Carbs</strong></div>
+                <div class="progress"><span id="carbProgress"></span></div>
+                <div id="carbText" class="small right"></div>
+              </div>
+              <div class="metric-line">
+                <div><strong>Fat</strong></div>
+                <div class="progress"><span id="fatProgress"></span></div>
+                <div id="fatText" class="small right"></div>
+              </div>
+            </div>
+
+            <div style="margin-top:14px;" class="summary-grid">
+              <div class="kpi">
+                <div class="label">Steps target</div>
+                <div class="value">8–12k</div>
+                <div class="subvalue" id="todayStepsSub">Today: —</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Water target</div>
+                <div class="value">3L</div>
+                <div class="subvalue" id="todayWaterSub">Today: —</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Compliance</div>
+                <div class="value" id="todayComplianceScore">0%</div>
+                <div class="subvalue">Auto-calculated</div>
+              </div>
+              <div class="kpi">
+                <div class="label">Recovery</div>
+                <div class="value" id="todayRecoveryScore">—</div>
+                <div class="subvalue">Sleep + soreness + energy</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Progress metrics</h2>
+        <div class="kpis">
+          <div class="kpi">
+            <div class="label">Current weight</div>
+            <div class="value" id="pmWeight">—</div>
+            <div class="subvalue">Starting weight: 170 lbs</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Waist</div>
+            <div class="value" id="pmWaist">—</div>
+            <div class="subvalue">Track weekly trend</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Est. body fat</div>
+            <div class="value" id="pmBodyFat">—</div>
+            <div class="subvalue">Navy estimate</div>
+          </div>
+          <div class="kpi">
+            <div class="label">Workouts this week</div>
+            <div class="value" id="pmWorkouts">0</div>
+            <div class="subvalue">Out of 5 main lifting days</div>
+          </div>
+        </div>
+
+        <h4>Weight goal progress</h4>
+        <div class="goal-bar">
+          <span id="goalProgressFill"></span>
+          <div class="goal-mark" style="left:77%;"></div>
+          <div class="goal-mark" style="left:100%;"></div>
+        </div>
+        <div class="goal-labels">
+          <span>170 lbs start</span>
+          <span>160 lbs</span>
+          <span>157 lbs</span>
+        </div>
+
+        <div style="margin-top:14px;" class="panel-note" id="macroAdjustNote">
+          Macro guidance will appear here after enough daily data is logged.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Daily tabs</h2>
+      <div class="tabs" id="dayTabs"></div>
+    </div>
+
+    <div class="main-grid">
+      <div class="stack">
+        <div class="card">
+          <h2>Daily dashboard</h2>
+
+          <div class="field-grid five">
+            <div class="field">
+              <label>Date</label>
+              <input type="date" id="date">
+            </div>
+            <div class="field">
+              <label>Body weight (lbs)</label>
+              <input type="number" step="0.1" id="bodyWeight">
+            </div>
+            <div class="field">
+              <label>Waist (in)</label>
+              <input type="number" step="0.1" id="waist">
+            </div>
+            <div class="field">
+              <label>Energy (1–10)</label>
+              <input type="number" min="1" max="10" id="energy">
+            </div>
+            <div class="field">
+              <label>Hunger (1–10)</label>
+              <input type="number" min="1" max="10" id="hunger">
+            </div>
+          </div>
+
+          <div class="field-grid five" style="margin-top:10px;">
+            <div class="field">
+              <label>Mood (1–10)</label>
+              <input type="number" min="1" max="10" id="mood">
+            </div>
+            <div class="field">
+              <label>Soreness (1–10)</label>
+              <input type="number" min="1" max="10" id="soreness">
+            </div>
+            <div class="field">
+              <label>Sleep hours</label>
+              <input type="number" step="0.1" id="sleepHours">
+            </div>
+            <div class="field">
+              <label>Sleep quality</label>
+              <select id="sleepQuality">
+                <option value="">Select</option>
+                <option value="1">Poor</option>
+                <option value="2">Average</option>
+                <option value="3">Good</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Neck (in) for body fat estimate</label>
+              <input type="number" step="0.1" id="neck" placeholder="Optional">
+            </div>
+          </div>
+
+          <div class="meta-row" style="margin-top:12px;">
+            <div class="kpi">
+              <div class="label">Daily compliance</div>
+              <div class="value" id="dailyComplianceValue">0%</div>
+              <div class="subvalue">10 habit items</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Recovery status</div>
+              <div class="value" id="dailyRecoveryValue">—</div>
+              <div class="subvalue">Training readiness</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Est. body fat</div>
+              <div class="value" id="dailyBfValue">—</div>
+              <div class="subvalue">From waist/neck/height</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Day focus</div>
+              <div class="value" id="dailyFocusValue">—</div>
+              <div class="subvalue">Based on training split</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Nutrition tracker</h2>
+          <div class="field-grid four" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+            <div class="field">
+              <label>Calories consumed</label>
+              <input type="number" id="calories">
+            </div>
+            <div class="field">
+              <label>Protein (g)</label>
+              <input type="number" id="protein">
+            </div>
+            <div class="field">
+              <label>Carbs (g)</label>
+              <input type="number" id="carbs">
+            </div>
+            <div class="field">
+              <label>Fat (g)</label>
+              <input type="number" id="fat">
+            </div>
+          </div>
+
+          <h4>Daily macro targets</h4>
+          <div class="progress-wrap">
+            <div class="metric-line">
+              <div><strong>Calories</strong></div>
+              <div class="progress"><span id="caloriesBar"></span></div>
+              <div id="caloriesMeta" class="small right">1950</div>
+            </div>
+            <div class="metric-line">
+              <div><strong>Protein</strong></div>
+              <div class="progress"><span id="proteinBar"></span></div>
+              <div id="proteinMeta" class="small right">170g</div>
+            </div>
+            <div class="metric-line">
+              <div><strong>Carbs</strong></div>
+              <div class="progress"><span id="carbsBar"></span></div>
+              <div id="carbsMeta" class="small right">170g</div>
+            </div>
+            <div class="metric-line">
+              <div><strong>Fat</strong></div>
+              <div class="progress"><span id="fatBar"></span></div>
+              <div id="fatMeta" class="small right">65g</div>
+            </div>
+          </div>
+
+          <h4>Eating window</h4>
+          <div class="field-grid four" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+            <div class="meal-card">
+              <div class="inline-label">12:00 PM meal</div>
+              <textarea id="meal1" placeholder="Log foods eaten"></textarea>
+            </div>
+            <div class="meal-card">
+              <div class="inline-label">3:30–4:00 PM meal</div>
+              <textarea id="meal2" placeholder="Log foods eaten"></textarea>
+            </div>
+            <div class="meal-card">
+              <div class="inline-label">7:00–7:30 PM dinner</div>
+              <textarea id="meal3" placeholder="Log foods eaten"></textarea>
+            </div>
+            <div class="meal-card">
+              <div class="inline-label">9:00 PM evening snack</div>
+              <textarea id="meal4" placeholder="Log foods eaten"></textarea>
+            </div>
+          </div>
+
+          <h4>Quick food add</h4>
+          <div class="split">
+            <div>
+              <div class="small" style="margin-bottom:8px;">Protein sources</div>
+              <div class="food-buttons" id="proteinFoods"></div>
+            </div>
+            <div>
+              <div class="small" style="margin-bottom:8px;">Fat & carb sources</div>
+              <div class="food-buttons" id="otherFoods"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;" class="panel-note">
+            <strong>Food reminders</strong><br>
+            • Air fryer fries made from potatoes with avocado oil spray are allowed.<br>
+            • Oils still count as calories even if sprayed.<br>
+            • Smoked pork chops are fine but usually higher in sodium.<br>
+            • Potatoes are allowed and useful for training energy.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Hydration, steps, supplements, and checklist</h2>
+          <div class="field-grid four" style="grid-template-columns:repeat(4,minmax(0,1fr));">
+            <div class="field">
+              <label>Water (liters)</label>
+              <input type="number" step="0.1" id="water">
+            </div>
+            <div class="field">
+              <label>Steps</label>
+              <input type="number" id="steps">
+            </div>
+            <div class="field">
+              <label>Estimated body fat %</label>
+              <input type="number" step="0.1" id="estimatedBodyFat" placeholder="Optional manual entry">
+            </div>
+            <div class="field">
+              <label>Daily notes shortcut</label>
+              <input type="text" id="miniNote" placeholder="One-line note">
+            </div>
+          </div>
+
+          <h4>Supplements</h4>
+          <div class="pill-row">
+            <label class="pill"><input type="checkbox" class="supplement" data-key="creatine">Creatine 5g</label>
+            <label class="pill"><input type="checkbox" class="supplement" data-key="magGly">Magnesium glycinate</label>
+            <label class="pill"><input type="checkbox" class="supplement" data-key="vitD3">Vitamin D3</label>
+            <label class="pill"><input type="checkbox" class="supplement" data-key="fishOil">Fish oil</label>
+            <label class="pill"><input type="checkbox" class="supplement" data-key="proteinShake">Protein shake</label>
+          </div>
+          <div class="small" style="margin-top:8px;">
+            Magnesium glycinate is preferred at night for sleep and recovery. Target about 300–400 mg nightly. Magnesium citrate is more for digestion and constipation support.
+          </div>
+
+          <h4>Daily checklist</h4>
+          <div class="checklist" id="dailyChecklist"></div>
+        </div>
+
+        <div class="card">
+          <h2>Notes / reflections</h2>
+          <textarea id="notes" placeholder="Daily notes, observations, hunger patterns, workout notes, or reflections"></textarea>
+        </div>
+      </div>
+
+      <div class="stack">
+        <div class="card">
+          <h2>Weekly workout plan</h2>
+          <div class="panel-note" id="workoutHeaderNote"></div>
+          <div id="workoutPlan"></div>
+        </div>
+
+        <div class="card">
+          <h2>Weekly analytics</h2>
+          <div class="summary-grid">
+            <div class="kpi">
+              <div class="label">Days completed</div>
+              <div class="value" id="sumDaysCompleted">0</div>
+              <div class="subvalue">Days with meaningful data</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Avg sleep</div>
+              <div class="value" id="sumAvgSleep">—</div>
+              <div class="subvalue">Hours per night</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Avg steps</div>
+              <div class="value" id="sumAvgSteps">—</div>
+              <div class="subvalue">Daily average</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Avg calories</div>
+              <div class="value" id="sumAvgCalories">—</div>
+              <div class="subvalue">Daily average</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Avg protein</div>
+              <div class="value" id="sumAvgProtein">—</div>
+              <div class="subvalue">Daily average</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Workouts completed</div>
+              <div class="value" id="sumWorkouts">0</div>
+              <div class="subvalue">Logged exercise completion</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Weight change</div>
+              <div class="value" id="sumWeightChange">—</div>
+              <div class="subvalue">Start vs end of week</div>
+            </div>
+            <div class="kpi">
+              <div class="label">Waist change</div>
+              <div class="value" id="sumWaistChange">—</div>
+              <div class="subvalue">Start vs end of week</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;" class="split">
+            <div class="panel-note">
+              <strong>Weekly compliance</strong><br>
+              <div id="sumCompliance" style="margin-top:8px;font-size:28px;font-weight:800;">0%</div>
+              <div class="small">Average of daily compliance scores.</div>
+            </div>
+            <div class="panel-note">
+              <strong>Training recovery trend</strong><br>
+              <div id="sumRecovery" style="margin-top:8px;font-size:18px;font-weight:800;">—</div>
+              <div class="small">Based on average sleep, energy, soreness, and mood.</div>
+            </div>
+          </div>
+
+          <div style="margin-top:12px;" class="panel-note" id="fatLossRateNote">
+            Fat loss rate insight will appear here when enough weight entries are available.
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Weight trend</h2>
+          <div class="canvas-wrap">
+            <canvas id="weightChart" width="700" height="220"></canvas>
+          </div>
+          <div class="small" style="margin-top:8px;">Shows the current week across Monday–Sunday.</div>
+        </div>
+
+        <div class="card">
+          <h2>Weekly summary detail</h2>
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Day</th>
+                <th>Workout</th>
+                <th>Sleep</th>
+                <th>Steps</th>
+                <th>Calories</th>
+                <th>Protein</th>
+                <th>Compliance</th>
+              </tr>
+            </thead>
+            <tbody id="weeklyTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'body_recomp_os_v4';
+    const DAYS = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+    const TARGETS = {
+      calories: 1950,
+      protein: 170,
+      carbs: 170,
+      fat: 65,
+      water: 3,
+      stepsMin: 8000,
+      stepsMax: 12000,
+      heightInches: 69
+    };
+
+    const FOOD_OPTIONS_PROTEIN = [
+      'chicken breast','turkey breast','lean ground turkey','pork loin chop','pork tenderloin',
+      'smoked pork chop','top sirloin','eye of round steak','bison','venison',
+      'salmon','tuna','cod','halibut','tilapia','shrimp','scallops','eggs','egg whites',
+      'Greek yogurt','protein powder'
+    ];
+
+    const FOOD_OPTIONS_OTHER = [
+      'olive oil','avocado','almonds','walnuts','chia seeds','egg yolks','sardines','avocado oil',
+      'oatmeal','rice','sweet potato','potato fries in air fryer','fruit','vegetables'
+    ];
+
+    const CHECKLIST_ITEMS = [
+      { key:'hitCalorieTarget', label:'Hit calorie target' },
+      { key:'hitProteinTarget', label:'Hit protein target' },
+      { key:'completedWorkout', label:'Completed workout' },
+      { key:'hitStepsGoal', label:'Hit steps goal' },
+      { key:'hitWaterGoal', label:'Hit water goal' },
+      { key:'slept7Plus', label:'Slept 7+ hours' },
+      { key:'tookSupplements', label:'Took supplements' },
+      { key:'eatingWindow', label:'Stayed within eating window' },
+      { key:'noUnplannedSnacks', label:'Avoided unplanned snacks' },
+      { key:'alcoholFree', label:'Alcohol-free day' }
+    ];
+
+    const WORKOUTS = {
+      Monday: {
+        title:'Upper Strength',
+        emphasis:'Upper chest, upper lats, and pressing strength.',
+        exercises:[
+          { name:'Bench Press', sets:'4 x 5', weeks:[175,175,180,180,185,185,190,190] },
+          { name:'Incline Bench', sets:'4 x 6', weeks:[135,135,140,140,145,145,150,150] },
+          { name:'Barbell Row', sets:'4 x 6', weeks:[95,95,100,100,105,105,110,110] },
+          { name:'Lat Pulldown', sets:'4 x 8', weeks:[90,90,95,95,100,100,105,105] },
+          { name:'Dumbbell Shoulder Press', sets:'3 x 8', weeks:[40,40,45,45,45,45,50,50] },
+          { name:'Skull Crushers', sets:'3 x 10', weeks:[60,60,65,65,65,65,70,70] }
+        ]
+      },
+      Tuesday: {
+        title:'Lower Strength',
+        emphasis:'Leg strength and foundational lower-body work.',
+        exercises:[
+          { name:'Back Squat', sets:'4 x 5', weeks:[145,145,155,155,165,165,170,170] },
+          { name:'Deadlift', sets:'3 x 5', weeks:[145,145,155,155,165,165,175,175] },
+          { name:'Walking Lunges', sets:'3 x 10 each leg', weeks:['30 lb DBs','30 lb DBs','35','35','40','40','45','45'] },
+          { name:'Leg Curl', sets:'3 x 10', weeks:['—','—','—','—','—','—','—','—'] },
+          { name:'Standing Calf Raise', sets:'4 x 12', weeks:['—','—','—','—','—','—','—','—'] },
+          { name:'Planks', sets:'3 x 45 sec', weeks:['Bodyweight','Bodyweight','Bodyweight','Bodyweight','Bodyweight','Bodyweight','Bodyweight','Bodyweight'] }
+        ]
+      },
+      Wednesday: {
+        title:'Active Recovery / Steps',
+        emphasis:'Move, recover, and keep momentum high.',
+        exercises:[
+          { name:'Steps goal', sets:'8,000–12,000', weeks:['8–12k','8–12k','8–12k','8–12k','8–12k','8–12k','8–12k','8–12k'] },
+          { name:'Optional mobility', sets:'10–15 min', weeks:['Optional','Optional','Optional','Optional','Optional','Optional','Optional','Optional'] },
+          { name:'Optional stretching', sets:'5–10 min', weeks:['Optional','Optional','Optional','Optional','Optional','Optional','Optional','Optional'] },
+          { name:'Recovery checklist', sets:'Complete basics', weeks:['Yes','Yes','Yes','Yes','Yes','Yes','Yes','Yes'] }
+        ]
+      },
+      Thursday: {
+        title:'Upper Aesthetic',
+        emphasis:'Lateral delts, upper chest, and upper-back width.',
+        exercises:[
+          { name:'Incline Dumbbell Press', sets:'4 x 10', weeks:['45–50','45–50','45–50','45–50','45–50','45–50','45–50','45–50'] },
+          { name:'Cable Fly', sets:'3 x 12', weeks:['—','—','—','—','—','—','—','—'] },
+          { name:'Wide Grip Lat Pulldown', sets:'4 x 10', weeks:['90–100','90–100','90–100','90–100','90–100','90–100','90–100','90–100'] },
+          { name:'Seated Cable Row', sets:'3 x 10', weeks:[90,90,90,90,90,90,90,90] },
+          { name:'Lateral Raises', sets:'4 x 12–15', weeks:['15–20','15–20','15–20','15–20','15–20','15–20','15–20','15–20'] },
+          { name:'EZ Bar Curl', sets:'3 x 10', weeks:[65,65,65,65,65,65,65,65] },
+          { name:'Tricep Pushdowns', sets:'3 x 12', weeks:['—','—','—','—','—','—','—','—'] }
+        ]
+      },
+      Friday: {
+        title:'Lower + Posterior Chain',
+        emphasis:'Glutes, hamstrings, and waist-tightening core work.',
+        exercises:[
+          { name:'Romanian Deadlift', sets:'4 x 8', weeks:['135–155','135–155','135–155','135–155','135–155','135–155','135–155','135–155'] },
+          { name:'Front Squat or Goblet Squat', sets:'3 x 10', weeks:['50–70','50–70','50–70','50–70','50–70','50–70','50–70','50–70'] },
+          { name:'Hip Thrust', sets:'3 x 10', weeks:['—','—','—','—','—','—','—','—'] },
+          { name:'Leg Extension', sets:'3 x 12', weeks:['—','—','—','—','—','—','—','—'] },
+          { name:'Seated Calf Raise', sets:'4 x 12', weeks:['—','—','—','—','—','—','—','—'] },
+          { name:'Hanging Knee Raises', sets:'3 x 12', weeks:['Bodyweight','Bodyweight','Bodyweight','Bodyweight','Bodyweight','Bodyweight','Bodyweight','Bodyweight'] }
+        ]
+      },
+      Saturday: {
+        title:'Optional Conditioning / Core',
+        emphasis:'Short conditioning and controlled core work.',
+        exercises:[
+          { name:'Row machine', sets:'3 minutes', weeks:['3 min','3 min','3 min','3 min','3 min','3 min','3 min','3 min'] },
+          { name:'Kettlebell swings', sets:'15 reps', weeks:['15','15','15','15','15','15','15','15'] },
+          { name:'Pushups', sets:'15 reps', weeks:['15','15','15','15','15','15','15','15'] },
+          { name:'Air squats', sets:'20 reps', weeks:['20','20','20','20','20','20','20','20'] },
+          { name:'Rounds', sets:'Repeat 4 rounds', weeks:['4 rounds','4 rounds','4 rounds','4 rounds','4 rounds','4 rounds','4 rounds','4 rounds'] }
+        ]
+      },
+      Sunday: {
+        title:'Rest',
+        emphasis:'Recovery, sleep quality, and meal compliance.',
+        exercises:[
+          { name:'Rest day checklist', sets:'Complete basics', weeks:['Yes','Yes','Yes','Yes','Yes','Yes','Yes','Yes'] },
+          { name:'Recovery notes', sets:'Journal', weeks:['Journal','Journal','Journal','Journal','Journal','Journal','Journal','Journal'] },
+          { name:'Sleep focus', sets:'7+ hours', weeks:['7+','7+','7+','7+','7+','7+','7+','7+'] },
+          { name:'Meal compliance', sets:'Stay on plan', weeks:['On plan','On plan','On plan','On plan','On plan','On plan','On plan','On plan'] },
+          { name:'Weekly reflection', sets:'Review week', weeks:['Reflect','Reflect','Reflect','Reflect','Reflect','Reflect','Reflect','Reflect'] }
+        ]
+      }
+    };
+
+    const dom = {};
+    let state = createInitialState();
+
+    function createInitialDay(dayName){
+      const today = new Date();
+      return {
+        name: dayName,
+        date: '',
+        bodyWeight: '',
+        waist: '',
+        neck: '',
+        energy: '',
+        hunger: '',
+        mood: '',
+        soreness: '',
+        sleepHours: '',
+        sleepQuality: '',
+        water: '',
+        steps: '',
+        calories: '',
+        protein: '',
+        carbs: '',
+        fat: '',
+        estimatedBodyFat: '',
+        miniNote: '',
+        meal1: '',
+        meal2: '',
+        meal3: '',
+        meal4: '',
+        notes: '',
+        supplements: {
+          creatine:false,
+          magGly:false,
+          vitD3:false,
+          fishOil:false,
+          proteinShake:false
+        },
+        checklist: CHECKLIST_ITEMS.reduce((acc,item)=>{acc[item.key]=false; return acc;},{}),
+        workoutLog: {}
+      };
+    }
+
+    function createInitialState(){
+      const weekData = {};
+      DAYS.forEach(d=>weekData[d]=createInitialDay(d));
+      return {
+        selectedDay: 'Monday',
+        selectedWeek: 1,
+        weekData
+      };
+    }
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const fresh = createInitialState();
+        fresh.selectedDay = parsed.selectedDay || 'Monday';
+        fresh.selectedWeek = parsed.selectedWeek || 1;
+        DAYS.forEach(day=>{
+          fresh.weekData[day] = {
+            ...fresh.weekData[day],
+            ...(parsed.weekData?.[day] || {})
+          };
+          if(!fresh.weekData[day].supplements){
+            fresh.weekData[day].supplements = createInitialDay(day).supplements;
+          }
+          if(!fresh.weekData[day].checklist){
+            fresh.weekData[day].checklist = createInitialDay(day).checklist;
+          }
+          if(!fresh.weekData[day].workoutLog){
+            fresh.weekData[day].workoutLog = {};
+          }
+        });
+        return fresh;
+      }catch(e){
+        return createInitialState();
+      }
+    }
+
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll(false);
+    }
+
+    function $(id){ return document.getElementById(id); }
+
+    function cacheDom(){
+      [
+        'weekSelector','dayTabs','date','bodyWeight','waist','neck','energy','hunger','mood','soreness',
+        'sleepHours','sleepQuality','water','steps','estimatedBodyFat','miniNote','notes',
+        'calories','protein','carbs','fat','meal1','meal2','meal3','meal4',
+        'todayWorkoutPanel','todayStepsSub','todayWaterSub','todayComplianceScore','todayRecoveryScore',
+        'pmWeight','pmWaist','pmBodyFat','pmWorkouts','goalProgressFill','macroAdjustNote',
+        'dailyComplianceValue','dailyRecoveryValue','dailyBfValue','dailyFocusValue',
+        'caloriesBar','proteinBar','carbsBar','fatBar','caloriesMeta','proteinMeta','carbsMeta','fatMeta',
+        'calProgress','proteinProgress','carbProgress','fatProgress','calText','proteinText','carbText','fatText',
+        'workoutHeaderNote','workoutPlan','sumDaysCompleted','sumAvgSleep','sumAvgSteps','sumAvgCalories',
+        'sumAvgProtein','sumWorkouts','sumWeightChange','sumWaistChange','sumCompliance','sumRecovery',
+        'fatLossRateNote','weeklyTableBody','weightChart','printBtn','resetWeekBtn','resetAllBtn',
+        'proteinFoods','otherFoods'
+      ].forEach(id=>dom[id] = $(id));
+    }
+
+    function init(){
+      cacheDom();
+      state = loadState();
+      renderWeekSelector();
+      renderTabs();
+      renderFoodButtons();
+      renderChecklist();
+      bindInputs();
+      bindButtons();
+      renderAll(false);
+    }
+
+    function bindButtons(){
+      dom.printBtn.addEventListener('click',()=>window.print());
+
+      dom.resetWeekBtn.addEventListener('click',()=>{
+        if(!confirm('Reset the current week data?')) return;
+        const keepWeek = state.selectedWeek;
+        state = createInitialState();
+        state.selectedWeek = keepWeek;
+        saveState();
+      });
+
+      dom.resetAllBtn.addEventListener('click',()=>{
+        if(!confirm('Reset all saved dashboard data?')) return;
+        localStorage.removeItem(STORAGE_KEY);
+        state = createInitialState();
+        renderAll(true);
+        saveState();
+      });
+    }
+
+    function renderWeekSelector(){
+      dom.weekSelector.innerHTML = '';
+      for(let i=1;i<=8;i++){
+        const opt = document.createElement('option');
+        opt.value = String(i);
+        opt.textContent = 'Week ' + i;
+        if(i === state.selectedWeek) opt.selected = true;
+        dom.weekSelector.appendChild(opt);
+      }
+      dom.weekSelector.addEventListener('change',(e)=>{
+        state.selectedWeek = Number(e.target.value);
+        saveState();
+      });
+    }
+
+    function renderTabs(){
+      dom.dayTabs.innerHTML = '';
+      DAYS.forEach(day=>{
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tab' + (state.selectedDay === day ? ' active' : '');
+        btn.textContent = day;
+        btn.addEventListener('click',()=>{
+          persistCurrentFormToState();
+          state.selectedDay = day;
+          saveState();
+        });
+        dom.dayTabs.appendChild(btn);
+      });
+    }
+
+    function renderFoodButtons(){
+      dom.proteinFoods.innerHTML = '';
+      dom.otherFoods.innerHTML = '';
+      FOOD_OPTIONS_PROTEIN.forEach(food=>{
+        dom.proteinFoods.appendChild(makeFoodButton(food));
+      });
+      FOOD_OPTIONS_OTHER.forEach(food=>{
+        dom.otherFoods.appendChild(makeFoodButton(food));
+      });
+    }
+
+    function makeFoodButton(food){
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'food-btn';
+      btn.textContent = food;
+      btn.addEventListener('click',()=>{
+        appendToFirstAvailableMeal(food);
+        persistCurrentFormToState();
+        saveState();
+      });
+      return btn;
+    }
+
+    function appendToFirstAvailableMeal(food){
+      const mealIds = ['meal1','meal2','meal3','meal4'];
+      for(const id of mealIds){
+        const el = dom[id];
+        if(!el.value.trim()){
+          el.value = food;
+          return;
+        }
+      }
+      dom.meal4.value = dom.meal4.value.trim() ? dom.meal4.value + ', ' + food : food;
+    }
+
+    function renderChecklist(){
+      dom.dailyChecklist.innerHTML = '';
+      CHECKLIST_ITEMS.forEach(item=>{
+        const wrap = document.createElement('label');
+        wrap.className = 'check';
+        wrap.innerHTML = `<input type="checkbox" data-check="${item.key}"> <span>${item.label}</span>`;
+        dom.dailyChecklist.appendChild(wrap);
+      });
+    }
+
+    function bindInputs(){
+      const simpleFields = [
+        'date','bodyWeight','waist','neck','energy','hunger','mood','soreness','sleepHours','sleepQuality',
+        'water','steps','estimatedBodyFat','miniNote','notes','calories','protein','carbs','fat',
+        'meal1','meal2','meal3','meal4'
+      ];
+
+      simpleFields.forEach(id=>{
+        dom[id].addEventListener('input', handleFieldInput);
+        dom[id].addEventListener('change', handleFieldInput);
+      });
+
+      dom.dailyChecklist.addEventListener('change',(e)=>{
+        if(e.target.matches('[data-check]')){
+          persistCurrentFormToState();
+          saveState();
+        }
+      });
+
+      document.addEventListener('change',(e)=>{
+        if(e.target.matches('.supplement')){
+          persistCurrentFormToState();
+          saveState();
+        }
+        if(e.target.matches('.exercise-field')){
+          persistCurrentFormToState();
+          saveState();
+        }
+      });
+
+      document.addEventListener('input',(e)=>{
+        if(e.target.matches('.exercise-field')){
+          persistCurrentFormToState();
+          saveState();
+        }
+      });
+    }
+
+    function handleFieldInput(){
+      persistCurrentFormToState();
+      saveState();
+    }
+
+    function getSelectedDayData(){
+      return state.weekData[state.selectedDay];
+    }
+
+    function persistCurrentFormToState(){
+      const day = getSelectedDayData();
+      if(!day) return;
+
+      [
+        'date','bodyWeight','waist','neck','energy','hunger','mood','soreness','sleepHours','sleepQuality',
+        'water','steps','estimatedBodyFat','miniNote','notes','calories','protein','carbs','fat',
+        'meal1','meal2','meal3','meal4'
+      ].forEach(id=>{
+        day[id] = dom[id].value;
+      });
+
+      const supplements = { ...day.supplements };
+      document.querySelectorAll('.supplement').forEach(cb=>{
+        supplements[cb.dataset.key] = !!cb.checked;
+      });
+      day.supplements = supplements;
+
+      const checklist = { ...day.checklist };
+      document.querySelectorAll('[data-check]').forEach(cb=>{
+        checklist[cb.dataset.check] = !!cb.checked;
+      });
+      day.checklist = checklist;
+
+      const currentWorkout = WORKOUTS[state.selectedDay];
+      const workoutLog = { ...(day.workoutLog || {}) };
+      if(currentWorkout){
+        currentWorkout.exercises.forEach((ex, idx)=>{
+          const key = exerciseKey(ex.name, idx);
+          const doneEl = document.querySelector(`[data-ex-key="${key}"][data-field="done"]`);
+          const weightEl = document.querySelector(`[data-ex-key="${key}"][data-field="actualWeight"]`);
+          const repsEl = document.querySelector(`[data-ex-key="${key}"][data-field="actualReps"]`);
+          const rpeEl = document.querySelector(`[data-ex-key="${key}"][data-field="rpe"]`);
+          const notesEl = document.querySelector(`[data-ex-key="${key}"][data-field="notes"]`);
+          workoutLog[key] = {
+            done: !!doneEl?.checked,
+            actualWeight: weightEl?.value || '',
+            actualReps: repsEl?.value || '',
+            rpe: rpeEl?.value || '',
+            notes: notesEl?.value || ''
+          };
+        });
+      }
+      day.workoutLog = workoutLog;
+    }
+
+    function renderAll(refreshTabs = true){
+      if(refreshTabs) renderTabs();
+      else updateTabsActive();
+      renderDayForm();
+      renderWorkoutPlan();
+      renderTopOverview();
+      renderProgressMetrics();
+      renderWeeklyAnalytics();
+      drawWeightChart();
+    }
+
+    function updateTabsActive(){
+      [...dom.dayTabs.children].forEach((btn, idx)=>{
+        btn.classList.toggle('active', DAYS[idx] === state.selectedDay);
+      });
+    }
+
+    function renderDayForm(){
+      const day = getSelectedDayData();
+      if(!day) return;
+
+      [
+        'date','bodyWeight','waist','neck','energy','hunger','mood','soreness','sleepHours','sleepQuality',
+        'water','steps','estimatedBodyFat','miniNote','notes','calories','protein','carbs','fat',
+        'meal1','meal2','meal3','meal4'
+      ].forEach(id=>{
+        dom[id].value = day[id] ?? '';
+      });
+
+      document.querySelectorAll('.supplement').forEach(cb=>{
+        cb.checked = !!day.supplements?.[cb.dataset.key];
+      });
+
+      document.querySelectorAll('[data-check]').forEach(cb=>{
+        cb.checked = !!day.checklist?.[cb.dataset.check];
+      });
+
+      const compliance = computeCompliance(day);
+      const recovery = computeRecovery(day);
+      const bf = computeBodyFat(day);
+
+      dom.dailyComplianceValue.textContent = compliance + '%';
+      dom.dailyRecoveryValue.textContent = recovery.label;
+      dom.dailyBfValue.textContent = bf ?? '—';
+      dom.dailyFocusValue.textContent = WORKOUTS[state.selectedDay]?.title || '—';
+
+      updateMacroProgressBars(day);
+    }
+
+    function renderWorkoutPlan(){
+      const dayName = state.selectedDay;
+      const plan = WORKOUTS[dayName];
+      const weekIndex = state.selectedWeek - 1;
+      const day = getSelectedDayData();
+
+      dom.workoutHeaderNote.innerHTML = `
+        <strong>${dayName} — ${plan.title}</strong><br>
+        ${plan.emphasis}
+      `;
+
+      dom.workoutPlan.innerHTML = '';
+      plan.exercises.forEach((ex, idx)=>{
+        const key = exerciseKey(ex.name, idx);
+        const log = day.workoutLog?.[key] || {};
+        const target = Array.isArray(ex.weeks) ? ex.weeks[weekIndex] : '—';
+
+        const wrap = document.createElement('div');
+        wrap.className = 'exercise';
+        wrap.innerHTML = `
+          <div class="exercise-top">
+            <div>
+              <div class="exercise-name">${escapeHtml(ex.name)}</div>
+              <div class="exercise-meta">${escapeHtml(ex.sets)} • Target weight: <strong>${escapeHtml(String(target))}</strong></div>
+            </div>
+            <label class="exercise-done">
+              <input type="checkbox" class="exercise-field" data-ex-key="${key}" data-field="done" ${log.done ? 'checked' : ''}>
+              completed
+            </label>
+          </div>
+          <div class="exercise-grid">
+            <div class="field">
+              <label>Actual weight</label>
+              <input class="exercise-field" data-ex-key="${key}" data-field="actualWeight" value="${escapeAttr(log.actualWeight || '')}">
+            </div>
+            <div class="field">
+              <label>Actual reps</label>
+              <input class="exercise-field" data-ex-key="${key}" data-field="actualReps" value="${escapeAttr(log.actualReps || '')}">
+            </div>
+            <div class="field">
+              <label>RPE / difficulty</label>
+              <input type="number" min="1" max="10" class="exercise-field" data-ex-key="${key}" data-field="rpe" value="${escapeAttr(log.rpe || '')}">
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <label>Notes</label>
+              <input class="exercise-field" data-ex-key="${key}" data-field="notes" value="${escapeAttr(log.notes || '')}">
+            </div>
+          </div>
+        `;
+        dom.workoutPlan.appendChild(wrap);
+      });
+    }
+
+    function renderTopOverview(){
+      const dayName = state.selectedDay;
+      const plan = WORKOUTS[dayName];
+      const day = getSelectedDayData();
+      const compliance = computeCompliance(day);
+      const recovery = computeRecovery(day);
+
+      dom.todayWorkoutPanel.innerHTML = `
+        <strong>Today's workout</strong><br>
+        ${dayName} — ${plan.title}<br><br>
+        <span class="small">${plan.emphasis}</span><br><br>
+        <strong>Today's checklist focus</strong><br>
+        Hit macros, stay within eating window, reach steps, hit water target, and complete the training objective.
+      `;
+
+      dom.todayStepsSub.textContent = `Today: ${formatInt(day.steps)}`;
+      dom.todayWaterSub.textContent = `Today: ${formatNumber(day.water,1)} L`;
+      dom.todayComplianceScore.textContent = compliance + '%';
+      dom.todayRecoveryScore.textContent = recovery.label;
+
+      const current = getSelectedDayData();
+      updateMacroProgressBars(current);
+
+      syncSmallProgress('calProgress','calText',Number(current.calories || 0),TARGETS.calories,'');
+      syncSmallProgress('proteinProgress','proteinText',Number(current.protein || 0),TARGETS.protein,'g');
+      syncSmallProgress('carbProgress','carbText',Number(current.carbs || 0),TARGETS.carbs,'g');
+      syncSmallProgress('fatProgress','fatText',Number(current.fat || 0),TARGETS.fat,'g');
+    }
+
+    function renderProgressMetrics(){
+      const allDays = DAYS.map(d=>state.weekData[d]);
+      const latestWeight = getLatestValue(allDays,'bodyWeight');
+      const latestWaist = getLatestValue(allDays,'waist');
+      const latestBf = getLatestBodyFat(allDays);
+      const workoutsCompleted = countCompletedWorkoutDays(allDays);
+
+      dom.pmWeight.textContent = latestWeight ? `${Number(latestWeight).toFixed(1)}` : '—';
+      dom.pmWaist.textContent = latestWaist ? `${Number(latestWaist).toFixed(1)}"` : '—';
+      dom.pmBodyFat.textContent = latestBf || '—';
+      dom.pmWorkouts.textContent = String(workoutsCompleted);
+
+      const start = 170;
+      const goal = 157;
+      const current = latestWeight ? Number(latestWeight) : start;
+      const progress = clamp(((start - current) / (start - goal)) * 100, 0, 100);
+      dom.goalProgressFill.style.width = progress + '%';
+
+      dom.macroAdjustNote.innerHTML = buildMacroGuidance(allDays);
+    }
+
+    function renderWeeklyAnalytics(){
+      const days = DAYS.map(d=>state.weekData[d]);
+      const meaningfulDays = days.filter(isMeaningfulDay);
+
+      dom.sumDaysCompleted.textContent = meaningfulDays.length;
+      dom.sumAvgSleep.textContent = averageFormatted(days,'sleepHours',1,'h');
+      dom.sumAvgSteps.textContent = averageFormatted(days,'steps',0,'');
+      dom.sumAvgCalories.textContent = averageFormatted(days,'calories',0,'');
+      dom.sumAvgProtein.textContent = averageFormatted(days,'protein',0,'g');
+      dom.sumWorkouts.textContent = countCompletedWorkoutDays(days);
+
+      dom.sumWeightChange.textContent = changeFormatted(days,'bodyWeight',' lbs');
+      dom.sumWaistChange.textContent = changeFormatted(days,'waist',' in');
+      dom.sumCompliance.textContent = averageCompliance(days) + '%';
+      dom.sumRecovery.textContent = buildRecoveryTrend(days);
+
+      dom.fatLossRateNote.innerHTML = buildFatLossInsight(days);
+
+      dom.weeklyTableBody.innerHTML = DAYS.map(dayName=>{
+        const d = state.weekData[dayName];
+        const comp = computeCompliance(d);
+        const workoutDone = hasAnyExerciseCompleted(d);
+        return `
+          <tr>
+            <td>${dayName}</td>
+            <td>${workoutDone ? 'Yes' : '—'}</td>
+            <td>${formatNumber(d.sleepHours,1)}</td>
+            <td>${formatInt(d.steps)}</td>
+            <td>${formatInt(d.calories)}</td>
+            <td>${formatInt(d.protein)}</td>
+            <td>${comp}%</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function drawWeightChart(){
+      const canvas = dom.weightChart;
+      const ctx = canvas.getContext('2d');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const width = Math.max(400, Math.floor(rect.width * dpr));
+      const height = Math.max(220, Math.floor(rect.height * dpr));
+      canvas.width = width;
+      canvas.height = height;
+      ctx.scale(dpr,dpr);
+
+      const cssWidth = rect.width || 700;
+      const cssHeight = rect.height || 220;
+
+      ctx.clearRect(0,0,cssWidth,cssHeight);
+
+      const values = DAYS.map(day=>{
+        const v = Number(state.weekData[day].bodyWeight);
+        return Number.isFinite(v) && v > 0 ? v : null;
+      });
+
+      const valid = values.filter(v=>v !== null);
+      ctx.strokeStyle = '#d7dde4';
+      ctx.lineWidth = 1;
+
+      const pad = { top:20, right:18, bottom:28, left:38 };
+      const innerW = cssWidth - pad.left - pad.right;
+      const innerH = cssHeight - pad.top - pad.bottom;
+
+      let min = valid.length ? Math.min(...valid) - 1 : 156;
+      let max = valid.length ? Math.max(...valid) + 1 : 171;
+      if(max - min < 4){ min -= 2; max += 2; }
+
+      for(let i=0;i<5;i++){
+        const y = pad.top + (innerH / 4) * i;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, y);
+        ctx.lineTo(cssWidth - pad.right, y);
+        ctx.stroke();
+
+        const value = (max - ((max-min)/4)*i).toFixed(1);
+        ctx.fillStyle = '#667085';
+        ctx.font = '12px system-ui';
+        ctx.fillText(value, 4, y + 4);
+      }
+
+      DAYS.forEach((day, i)=>{
+        const x = pad.left + (innerW / 6) * i;
+        ctx.fillStyle = '#667085';
+        ctx.font = '12px system-ui';
+        ctx.fillText(day.slice(0,3), x - 10, cssHeight - 8);
+      });
+
+      if(valid.length){
+        ctx.beginPath();
+        ctx.strokeStyle = '#1f3b57';
+        ctx.lineWidth = 2.5;
+        let started = false;
+
+        values.forEach((val, i)=>{
+          if(val === null) return;
+          const x = pad.left + (innerW / 6) * i;
+          const y = pad.top + ((max - val) / (max - min)) * innerH;
+          if(!started){
+            ctx.moveTo(x,y);
+            started = true;
+          }else{
+            ctx.lineTo(x,y);
+          }
+        });
+        ctx.stroke();
+
+        values.forEach((val, i)=>{
+          if(val === null) return;
+          const x = pad.left + (innerW / 6) * i;
+          const y = pad.top + ((max - val) / (max - min)) * innerH;
+          ctx.beginPath();
+          ctx.fillStyle = '#345b84';
+          ctx.arc(x,y,4.5,0,Math.PI*2);
+          ctx.fill();
+        });
+      }
+    }
+
+    function updateMacroProgressBars(day){
+      syncProgress('caloriesBar','caloriesMeta',Number(day.calories || 0),TARGETS.calories,'');
+      syncProgress('proteinBar','proteinMeta',Number(day.protein || 0),TARGETS.protein,'g');
+      syncProgress('carbsBar','carbsMeta',Number(day.carbs || 0),TARGETS.carbs,'g');
+      syncProgress('fatBar','fatMeta',Number(day.fat || 0),TARGETS.fat,'g');
+    }
+
+    function syncProgress(barId, metaId, value, target, suffix){
+      const el = dom[barId];
+      const meta = dom[metaId];
+      const pct = target ? Math.min((value / target) * 100, 100) : 0;
+      el.style.width = pct + '%';
+      el.className = buildBarClass(value, target);
+      meta.textContent = `${formatInt(value)} / ${target}${suffix}`;
+    }
+
+    function syncSmallProgress(barId, textId, value, target, suffix){
+      const el = dom[barId];
+      const txt = dom[textId];
+      const pct = target ? Math.min((value / target) * 100, 100) : 0;
+      el.style.width = pct + '%';
+      el.className = buildBarClass(value, target);
+      txt.textContent = `${formatInt(value)} / ${target}${suffix}`;
+    }
+
+    function buildBarClass(value, target){
+      if(!target || value <= 0) return 'state-under';
+      const ratio = value / target;
+      if(ratio < 0.95) return 'state-under';
+      if(ratio <= 1.05) return 'state-on';
+      return 'state-over';
+    }
+
+    function computeCompliance(day){
+      const list = CHECKLIST_ITEMS.map(item=>!!day.checklist?.[item.key]);
+      const done = list.filter(Boolean).length;
+      return Math.round((done / CHECKLIST_ITEMS.length) * 100);
+    }
+
+    function computeRecovery(day){
+      const sleep = Number(day.sleepHours || 0);
+      const energy = Number(day.energy || 0);
+      const soreness = Number(day.soreness || 0);
+      const mood = Number(day.mood || 0);
+      const sleepQuality = Number(day.sleepQuality || 0);
+
+      let score = 0;
+      score += sleep >= 7 ? 30 : sleep >= 6 ? 20 : sleep > 0 ? 10 : 0;
+      score += energy >= 8 ? 25 : energy >= 6 ? 18 : energy >= 4 ? 10 : energy > 0 ? 5 : 0;
+      score += soreness <= 3 && soreness > 0 ? 20 : soreness <= 5 && soreness > 0 ? 12 : soreness > 0 ? 6 : 0;
+      score += mood >= 8 ? 15 : mood >= 6 ? 10 : mood >= 4 ? 6 : mood > 0 ? 3 : 0;
+      score += sleepQuality === 3 ? 10 : sleepQuality === 2 ? 6 : sleepQuality === 1 ? 3 : 0;
+
+      if(score >= 80) return { score, label:'Strong' };
+      if(score >= 55) return { score, label:'Moderate' };
+      if(score > 0) return { score, label:'Low' };
+      return { score:0, label:'—' };
+    }
+
+    function computeBodyFat(day){
+      const manual = Number(day.estimatedBodyFat);
+      if(Number.isFinite(manual) && manual > 0) return manual.toFixed(1) + '%';
+
+      const waist = Number(day.waist);
+      const neck = Number(day.neck);
+      const height = TARGETS.heightInches;
+      if(!(waist > 0 && neck > 0 && height > 0 && waist > neck)) return null;
+
+      const bf = 86.010 * Math.log10(waist - neck) - 70.041 * Math.log10(height) + 36.76;
+      if(!Number.isFinite(bf)) return null;
+      return bf.toFixed(1) + '%';
+    }
+
+    function buildMacroGuidance(days){
+      const avgCalories = average(days,'calories');
+      const avgProtein = average(days,'protein');
+      const avgWeight = average(days,'bodyWeight');
+      const firstWeight = firstNumeric(days,'bodyWeight');
+      const lastWeight = lastNumeric(days,'bodyWeight');
+      const weightDelta = Number.isFinite(firstWeight) && Number.isFinite(lastWeight) ? lastWeight - firstWeight : null;
+
+      if(!Number.isFinite(avgCalories) && !Number.isFinite(avgProtein)){
+        return 'Log a few days of nutrition to unlock weekly macro guidance and calorie-adjustment suggestions.';
+      }
+
+      let message = `<strong>Macro guidance</strong><br>`;
+      message += `Average calories: <strong>${formatNumber(avgCalories,0)}</strong> vs target <strong>${TARGETS.calories}</strong><br>`;
+      message += `Average protein: <strong>${formatNumber(avgProtein,0)}g</strong> vs target <strong>${TARGETS.protein}g</strong><br><br>`;
+
+      if(Number.isFinite(avgProtein) && avgProtein < 160){
+        message += `Protein is the first lever to tighten. Bring it closer to 170g daily to preserve muscle while cutting.<br>`;
+      }else{
+        message += `Protein is in a good range for muscle retention.<br>`;
+      }
+
+      if(Number.isFinite(weightDelta)){
+        if(weightDelta >= 0.3 && Number.isFinite(avgCalories) && avgCalories >= 1900){
+          message += `Weight is flat or slightly up this week. Consider reducing average intake by <strong>100–150 calories</strong>, mostly from carbs or fats, while keeping protein high.`;
+        }else if(weightDelta <= -1.8){
+          message += `Weight is dropping quickly. That may increase risk of muscle loss. Consider adding <strong>100 calories</strong> on training days if performance or recovery drops.`;
+        }else if(weightDelta < 0){
+          message += `Weight trend is moving in the right direction. Hold macros steady if recovery and performance stay solid.`;
+        }else{
+          message += `Need a bit more data to make a confident calorie adjustment. Stay consistent and keep logging.`;
+        }
+      }else{
+        message += `Need at least two weigh-ins this week to estimate whether calories should stay the same or adjust.`;
+      }
+
+      return message;
+    }
+
+    function buildFatLossInsight(days){
+      const first = firstNumeric(days,'bodyWeight');
+      const last = lastNumeric(days,'bodyWeight');
+      const avgProtein = average(days,'protein');
+      const avgCalories = average(days,'calories');
+
+      if(!Number.isFinite(first) || !Number.isFinite(last)){
+        return 'Fat loss rate insight will appear after at least two weigh-ins this week.';
+      }
+
+      const delta = last - first;
+      let msg = `<strong>Weekly weight trend</strong><br>`;
+      msg += `From first to latest weigh-in: <strong>${delta > 0 ? '+' : ''}${delta.toFixed(1)} lbs</strong>.<br><br>`;
+
+      if(delta <= -0.5 && delta >= -1.5){
+        msg += `This is a solid pace for fat loss while preserving muscle, especially if protein stays high and lifts remain stable.`;
+      }else if(delta < -1.5){
+        msg += `This is a fast drop. Watch training performance and recovery. If strength is slipping, increase calories slightly or add carbs around lifting.`;
+      }else if(delta > -0.5 && delta <= 0.3){
+        msg += `Fat loss is slow or flat. Before cutting calories, make sure compliance, steps, and weekend intake are truly consistent.`;
+      }else{
+        msg += `Weight is trending up. Tighten adherence first, then consider a 100–150 calorie reduction if this continues.`;
+      }
+
+      if(Number.isFinite(avgProtein) && avgProtein < 160){
+        msg += `<br><br>Protein is below target on average. Prioritize 170g daily before making larger calorie changes.`;
+      }
+      if(Number.isFinite(avgCalories) && avgCalories < 1750){
+        msg += `<br><br>Average calories are already fairly low. Be careful not to trade muscle retention for faster scale loss.`;
+      }
+
+      return msg;
+    }
+
+    function buildRecoveryTrend(days){
+      const avgScore = average(days.map(d=>({value:computeRecovery(d).score})),'value');
+      if(!Number.isFinite(avgScore)) return 'Not enough data';
+      if(avgScore >= 80) return 'Strong';
+      if(avgScore >= 55) return 'Moderate';
+      return 'Low';
+    }
+
+    function isMeaningfulDay(day){
+      return ['bodyWeight','calories','protein','sleepHours','steps','notes','miniNote'].some(key=>{
+        const val = day[key];
+        return val !== '' && val !== null && val !== undefined;
+      }) || hasAnyExerciseCompleted(day);
+    }
+
+    function average(days, key){
+      const nums = days.map(d=>Number(d[key])).filter(v=>Number.isFinite(v) && v > 0);
+      if(!nums.length) return NaN;
+      return nums.reduce((a,b)=>a+b,0) / nums.length;
+    }
+
+    function averageFormatted(days, key, decimals, suffix){
+      const v = average(days,key);
+      return Number.isFinite(v) ? `${v.toFixed(decimals)}${suffix}` : '—';
+    }
+
+    function firstNumeric(days, key){
+      for(const d of days){
+        const v = Number(d[key]);
+        if(Number.isFinite(v) && v > 0) return v;
+      }
+      return NaN;
+    }
+
+    function lastNumeric(days, key){
+      for(let i=days.length-1;i>=0;i--){
+        const v = Number(days[i][key]);
+        if(Number.isFinite(v) && v > 0) return v;
+      }
+      return NaN;
+    }
+
+    function changeFormatted(days, key, suffix){
+      const first = firstNumeric(days,key);
+      const last = lastNumeric(days,key);
+      if(!Number.isFinite(first) || !Number.isFinite(last)) return '—';
+      const delta = last - first;
+      return `${delta > 0 ? '+' : ''}${delta.toFixed(1)}${suffix}`;
+    }
+
+    function averageCompliance(days){
+      const vals = days.filter(isMeaningfulDay).map(computeCompliance);
+      if(!vals.length) return 0;
+      return Math.round(vals.reduce((a,b)=>a+b,0) / vals.length);
+    }
+
+    function getLatestValue(days, key){
+      for(let i=days.length-1;i>=0;i--){
+        const val = days[i][key];
+        if(val !== '' && val !== null && val !== undefined) return val;
+      }
+      return '';
+    }
+
+    function getLatestBodyFat(days){
+      for(let i=days.length-1;i>=0;i--){
+        const bf = computeBodyFat(days[i]);
+        if(bf) return bf;
+      }
+      return '';
+    }
+
+    function countCompletedWorkoutDays(days){
+      return days.filter(hasAnyExerciseCompleted).length;
+    }
+
+    function hasAnyExerciseCompleted(day){
+      const logs = Object.values(day.workoutLog || {});
+      return logs.some(log=>log && log.done);
+    }
+
+    function formatNumber(value, decimals = 1){
+      const num = Number(value);
+      return Number.isFinite(num) && num > 0 ? num.toFixed(decimals) : '—';
+    }
+
+    function formatInt(value){
+      const num = Number(value);
+      return Number.isFinite(num) && num > 0 ? Math.round(num).toLocaleString() : '—';
+    }
+
+    function clamp(v,min,max){ return Math.max(min,Math.min(max,v)); }
+
+    function exerciseKey(name, idx){
+      return `${idx}__${name.replace(/\s+/g,'_').replace(/[^\w_]/g,'')}`;
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replace(/&/g,'&amp;')
+        .replace(/</g,'&lt;')
+        .replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;')
+        .replace(/'/g,'&#039;');
+    }
+
+    function escapeAttr(str){
+      return escapeHtml(str);
+    }
+
+    window.addEventListener('resize', drawWeightChart);
+    init();
+  </script>
+</body>
+</html>
